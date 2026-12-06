@@ -1,5 +1,5 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, getIdToken, onAuthStateChanged, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, getIdToken, getRedirectResult, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore, collection, doc, getDocs, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { getMessaging, getToken, isSupported } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js";
 
@@ -149,12 +149,35 @@ if (headerActions) {
   };
 }
 
+getRedirectResult(auth).catch(e => {
+  console.error("Google redirect sign-in failed", e);
+  showError(e.message || "Google sign-in could not finish. Please try again.");
+});
+
 document.getElementById("mscGoogleSignIn").onclick = async () => {
   const button = document.getElementById("mscGoogleSignIn");
   button.disabled = true;
-  button.textContent = "Opening Google sign-in…";
+  const provider = new GoogleAuthProvider();
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || matchMedia("(max-width: 720px)").matches;
+  button.textContent = isMobile ? "Redirecting to Google sign-in…" : "Opening Google sign-in…";
+  if (isMobile) {
+    try { await signInWithRedirect(auth, provider); }
+    catch (e) {
+      button.disabled = false;
+      button.innerHTML = '<span aria-hidden="true">G</span> Continue with Google';
+      showError(e.message || "Google sign-in could not start. Try again.");
+    }
+    return;
+  }
+  const waitTimer = setTimeout(() => {
+    if (!user) {
+      button.disabled = false;
+      button.innerHTML = '<span aria-hidden="true">G</span> Try Google sign-in again';
+      showError("Google sign-in is still waiting. Allow pop-ups for this site, then try again.");
+    }
+  }, 20000);
   try {
-    await signInWithPopup(auth, new GoogleAuthProvider());
+    await signInWithPopup(auth, provider);
     loginWall.hidden = true;
     button.disabled = false;
     button.innerHTML = '<span aria-hidden="true">G</span> Continue with Google';
@@ -163,7 +186,7 @@ document.getElementById("mscGoogleSignIn").onclick = async () => {
     button.disabled = false;
     button.innerHTML = '<span aria-hidden="true">G</span> Continue with Google';
     showError(e.code === "auth/unauthorized-domain" ? "This website address needs to be added to Firebase Authentication → Settings → Authorized domains." : (e.message || "Google sign-in could not start. Try again."));
-  }
+  } finally { clearTimeout(waitTimer); }
 };
 
 async function readCollection(path) {
