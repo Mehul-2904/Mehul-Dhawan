@@ -88,6 +88,7 @@ const loginStyle = document.createElement("style");
 loginStyle.textContent = `
   .msc-auth-button{border:1px solid #dce6dc;background:#fff;color:#1a5546;border-radius:10px;padding:8px 12px;font:700 11px system-ui;cursor:pointer;white-space:nowrap}
   .msc-auth-wall{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:#10231dd9;backdrop-filter:blur(8px)}
+  .msc-auth-wall[hidden]{display:none!important}
   .msc-auth-card{width:min(440px,100%);padding:28px;border-radius:22px;background:#fff;color:#17231e;box-shadow:0 25px 80px #0005;text-align:center;font-family:system-ui}
   .msc-auth-card h2{margin:0 0 8px;font-size:24px}.msc-auth-card p{margin:0 auto 20px;max-width:340px;color:#637168;font-size:14px;line-height:1.55}
   .msc-google-button{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;padding:13px;border:0;border-radius:12px;background:#26735d;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
