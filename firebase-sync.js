@@ -74,7 +74,7 @@ function showMissedDayPopup() {
   popup.setAttribute("role", "dialog");
   popup.setAttribute("aria-modal", "true");
   popup.setAttribute("aria-labelledby", "mscMissedTitle");
-  popup.innerHTML = `<section class="msc-missed-card"><div style="font-size:34px" aria-hidden="true">âœ¦</div><h2 id="mscMissedTitle">Ready to get back to it?</h2><p>It looks like you missed a study day. A short session today is a great way to restart your rhythm.</p><button type="button" id="mscMissedStart">Start studying</button><button type="button" class="msc-later" id="mscMissedLater">Maybe later</button></section>`;
+  popup.innerHTML = `<section class="msc-missed-card"><div style="font-size:34px" aria-hidden="true">✦</div><h2 id="mscMissedTitle">Ready to get back to it?</h2><p>It looks like you missed a study day. A short session today is a great way to restart your rhythm.</p><button type="button" id="mscMissedStart">Start studying</button><button type="button" class="msc-later" id="mscMissedLater">Maybe later</button></section>`;
   document.body.appendChild(popup);
   document.getElementById("mscMissedStart").onclick = () => {
     popup.remove();
@@ -98,7 +98,7 @@ document.head.appendChild(loginStyle);
 const loginWall = document.createElement("div");
 loginWall.className = "msc-auth-wall";
 loginWall.hidden = document.body.dataset.authRequired !== "true";
-loginWall.innerHTML = `<section class="msc-auth-card"><div style="font-size:32px;margin-bottom:9px">âœ³</div><h2>Welcome to Mehul Study Circle</h2><p>Sign in with Google to save your notes and daily progress to your account, then continue studying from your devices.</p><button class="msc-google-button" id="mscGoogleSignIn"><span aria-hidden="true">G</span> Continue with Google</button><p class="msc-auth-help">Your account data is private to your Google sign-in. This site is free.</p></section>`;
+loginWall.innerHTML = `<section class="msc-auth-card"><div style="font-size:32px;margin-bottom:9px">✳</div><h2>Welcome to Mehul Study Circle</h2><p>Sign in with Google to save your notes and daily progress to your account, then continue studying from your devices.</p><button class="msc-google-button" id="mscGoogleSignIn"><span aria-hidden="true">G</span> Continue with Google</button><p class="msc-auth-help">Your account data is private to your Google sign-in. This site is free.</p></section>`;
 document.body.appendChild(loginWall);
 
 const headerActions = document.querySelector(".topbar .nav");
@@ -151,12 +151,12 @@ if (headerActions) {
 document.getElementById("mscGoogleSignIn").onclick = async () => {
   const button = document.getElementById("mscGoogleSignIn");
   button.disabled = true;
-  button.textContent = "Opening Google sign-inâ€¦";
+  button.textContent = "Opening Google sign-in…";
   try { await signInWithPopup(auth, new GoogleAuthProvider()); }
   catch (e) {
     button.disabled = false;
     button.innerHTML = '<span aria-hidden="true">G</span> Continue with Google';
-    showError(e.code === "auth/unauthorized-domain" ? "This website address needs to be added to Firebase Authentication â†’ Settings â†’ Authorized domains." : (e.message || "Google sign-in could not start. Try again."));
+    showError(e.code === "auth/unauthorized-domain" ? "This website address needs to be added to Firebase Authentication → Settings → Authorized domains." : (e.message || "Google sign-in could not start. Try again."));
   }
 };
 
@@ -238,7 +238,7 @@ onAuthStateChanged(auth, async currentUser => {
   user = currentUser;
   const authButton = document.getElementById("mscAuthButton");
   if (authButton) {
-    authButton.textContent = user ? `${user.displayName || "Account"} Â· Sign out` : "Sign in with Google";
+    authButton.textContent = user ? `${user.displayName || "Account"} · Sign out` : "Sign in with Google";
     authButton.title = user?.email || "Sign in to save your study data";
   }
   const reminderButton = document.getElementById("mscReminderButton");
