@@ -57,7 +57,7 @@ Total output lines: 75
     document.addEventListener('mehul:cloud-ready',event=>{const cloud=event.detail.state;if(!cloud)return;data={notes:cloud.notes||[],groups:cloud.groups||[],focusMinutes:cloud.focusMinutes||0};importSnapshot();try{localStorage.setItem(`${STORE}:${event.detail.user.uid}`,JSON.stringify(data));}catch{};renderNotes();renderGroups();updateStats();});
     importSnapshot();renderNotes();renderGroups();drawTimer();updateStats();
   </script>
-  <script type="module" src="./firebase-sync.js?v=20261206-4"></script>
+  <script type="module" src="./firebase-sync.js?v=20261206-5"></script>
 </body>
 </html>
 
