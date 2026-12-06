@@ -20,7 +20,7 @@ const firebaseVapidKey = "BHCVv1zynSC2hkWtlKDg5M2K0W2b2dzzOPDW1EBII4fmSNfd_VUuXM
 const studyKey = "mehul-study-circle-v1";
 const dailyKey = "mehul-study-daily-v1";
 let user = null;
-let state = { notes: [], groups: [], focusMinutes: 0, daily: {} };
+let state = { notes: [], groups: [], focusMinutes: 0, daily: {}, profile: {} };
 let resolveReady;
 const ready = new Promise(resolve => { resolveReady = resolve; });
 
@@ -87,6 +87,24 @@ function showMissedDayPopup() {
 const loginStyle = document.createElement("style");
 loginStyle.textContent = `
   .msc-auth-button{border:1px solid #dce6dc;background:#fff;color:#1a5546;border-radius:10px;padding:8px 12px;font:700 11px system-ui;cursor:pointer;white-space:nowrap}
+  .msc-account-button{display:inline-flex;align-items:center;gap:7px;border:1px solid #dce6dc;background:#fff;color:#1a5546;border-radius:999px;padding:3px 9px 3px 4px;font:700 11px system-ui;cursor:pointer;max-width:175px}
+  .msc-account-avatar{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#dcefe2;color:#1a5546;font:800 10px system-ui;flex:none}
+  .msc-account-avatar img{width:100%;height:100%;object-fit:cover}
+  .msc-account-backdrop{position:fixed;inset:0;z-index:10005;display:grid;place-items:center;padding:18px;background:#10231dbb;backdrop-filter:blur(7px)}
+  .msc-account-backdrop[hidden]{display:none!important}
+  .msc-account-card{width:min(430px,100%);max-height:min(88vh,720px);overflow:auto;background:#fff;border-radius:22px;padding:24px;color:#17231e;box-shadow:0 25px 80px #0005;font:14px/1.5 system-ui}
+  .msc-account-card h2{font-size:22px;margin:0 0 4px}.msc-account-card p{color:#68756c;margin:0 0 16px;font-size:12px}
+  .msc-account-card label{display:block;font-size:12px;font-weight:700;margin:13px 0 6px}
+  .msc-account-card input[type=text]{width:100%;padding:11px 12px;border:1px solid #dce6dc;border-radius:10px;font:14px system-ui}
+  .msc-account-card input[type=file]{width:100%;font:12px system-ui}
+  .msc-account-preview{display:flex;align-items:center;gap:11px;margin:12px 0;color:#68756c;font-size:12px}
+  .msc-account-preview .msc-account-avatar{width:52px;height:52px;font-size:17px}
+  .msc-account-actions{display:flex;gap:8px;margin-top:18px}
+  .msc-account-actions button,.msc-account-card button{border:0;border-radius:10px;padding:10px 13px;font:700 12px system-ui;cursor:pointer}
+  .msc-account-save,.msc-confirm-yes{background:#26735d;color:#fff}.msc-account-close,.msc-confirm-no{background:#edf3ed;color:#375447}
+  .msc-signout{width:100%;margin-top:17px;background:#fff1ef;color:#a33f37}
+  .msc-signout-confirm{padding:13px;margin-top:12px;border-radius:12px;background:#f7f8f5}.msc-signout-confirm p{margin:0 0 10px;color:#28362d;font-weight:600}
+  @media(max-width:520px){.msc-account-button{padding-right:4px;max-width:38px}.msc-account-button .msc-account-name{display:none}}
   .msc-auth-wall{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:#10231dd9;backdrop-filter:blur(8px)}
   .msc-auth-wall[hidden]{display:none!important}
   .msc-auth-card{width:min(440px,100%);padding:28px;border-radius:22px;background:#fff;color:#17231e;box-shadow:0 25px 80px #0005;text-align:center;font-family:system-ui}
@@ -102,15 +120,111 @@ loginWall.hidden = document.body.dataset.authRequired !== "true";
 loginWall.innerHTML = `<section class="msc-auth-card"><div style="font-size:32px;margin-bottom:9px">✳</div><h2>Welcome to Mehul Study Circle</h2><p>Sign in with Google to save your notes and daily progress to your account, then continue studying from your devices.</p><button class="msc-google-button" id="mscGoogleSignIn"><span aria-hidden="true">G</span> Continue with Google</button><p class="msc-auth-help">Your account data is private to your Google sign-in. This site is free.</p></section>`;
 document.body.appendChild(loginWall);
 
+const accountDialog = document.createElement("div");
+accountDialog.className = "msc-account-backdrop";
+accountDialog.hidden = true;
+accountDialog.setAttribute("role", "dialog");
+accountDialog.setAttribute("aria-modal", "true");
+accountDialog.setAttribute("aria-labelledby", "mscAccountTitle");
+accountDialog.innerHTML = `<section class="msc-account-card"><h2 id="mscAccountTitle">Account settings</h2><p>Customize your name and profile picture for Mehul Study Circle. Your Google account stays unchanged.</p><label for="mscDisplayName">Name shown on this site</label><input id="mscDisplayName" type="text" maxlength="40" autocomplete="name" placeholder="Your name"><label for="mscProfileFile">Profile picture</label><input id="mscProfileFile" type="file" accept="image/*"><div class="msc-account-preview"><span id="mscProfilePreview" class="msc-account-avatar"></span><span>Only your account can see this profile.</span></div><div class="msc-account-actions"><button id="mscSaveProfile" class="msc-account-save" type="button">Save changes</button><button id="mscCloseAccount" class="msc-account-close" type="button">Close</button></div><button id="mscSignOut" class="msc-signout" type="button">Sign out</button><div id="mscSignOutConfirm" class="msc-signout-confirm" hidden><p>Are you sure you want to sign out?</p><div class="msc-account-actions"><button id="mscConfirmSignOut" class="msc-confirm-yes" type="button">Yes, sign out</button><button id="mscCancelSignOut" class="msc-confirm-no" type="button">No, stay signed in</button></div></div></section>`;
+document.body.appendChild(accountDialog);
+
 const headerActions = document.querySelector(".topbar .nav");
+let authButton = null;
+let accountButton = null;
+function profileName() { return state.profile?.displayName || user?.displayName || "Learner"; }
+function profilePhoto() { return state.profile?.photoData || user?.photoURL || ""; }
+function fillAvatar(node, name, photo) {
+  node.replaceChildren();
+  if (photo) {
+    const image = document.createElement("img");
+    image.src = photo;
+    image.alt = "";
+    node.append(image);
+  } else node.textContent = name.trim().split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase() || "U";
+}
+function refreshAccountButton() {
+  if (!accountButton || !user) return;
+  const name = profileName();
+  accountButton.title = `${name} · Account settings`;
+  accountButton.setAttribute("aria-label", `${name}, account settings`);
+  const avatar = document.createElement("span");
+  avatar.className = "msc-account-avatar";
+  fillAvatar(avatar, name, profilePhoto());
+  const label = document.createElement("span");
+  label.className = "msc-account-name";
+  label.textContent = name;
+  accountButton.replaceChildren(avatar, label);
+}
+function openAccountSettings() {
+  if (!user) return;
+  document.getElementById("mscDisplayName").value = profileName();
+  document.getElementById("mscProfileFile").value = "";
+  const preview = document.getElementById("mscProfilePreview");
+  fillAvatar(preview, profileName(), profilePhoto());
+  document.getElementById("mscSignOutConfirm").hidden = true;
+  accountDialog.hidden = false;
+}
+let pendingPhotoData = "";
+document.getElementById("mscProfileFile").onchange = async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) { showError("Choose an image file for your profile picture."); return; }
+  if (file.size > 8 * 1024 * 1024) { showError("Choose an image smaller than 8 MB."); event.target.value = ""; return; }
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 420 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    pendingPhotoData = canvas.toDataURL("image/jpeg", 0.76);
+    if (pendingPhotoData.length > 520000) throw new Error("That image is too large after resizing. Please choose another picture.");
+    fillAvatar(document.getElementById("mscProfilePreview"), profileName(), pendingPhotoData);
+  } catch (e) { pendingPhotoData = ""; showError(e.message || "Could not read that image. Try another one."); }
+};
+document.getElementById("mscSaveProfile").onclick = async () => {
+  if (!user) return;
+  const button = document.getElementById("mscSaveProfile");
+  const displayName = document.getElementById("mscDisplayName").value.trim();
+  if (displayName.length < 2) return showError("Enter a name with at least 2 characters.");
+  button.disabled = true;
+  try {
+    const photoData = pendingPhotoData || state.profile?.photoData || "";
+    await setDoc(doc(db, `users/${user.uid}/profile/main`), { displayName, photoData, updatedAt: Date.now() }, { merge: true });
+    cacheState({ profile: { ...state.profile, displayName, photoData } });
+    refreshAccountButton();
+    accountDialog.hidden = true;
+    showError("Account settings saved.");
+  } catch (e) { showError(e.message || "Could not save your profile. Please try again."); }
+  finally { button.disabled = false; pendingPhotoData = ""; }
+};
+document.getElementById("mscCloseAccount").onclick = () => { accountDialog.hidden = true; pendingPhotoData = ""; };
+accountDialog.addEventListener("click", event => { if (event.target === accountDialog) accountDialog.hidden = true; });
+document.getElementById("mscSignOut").onclick = () => { document.getElementById("mscSignOutConfirm").hidden = false; };
+document.getElementById("mscCancelSignOut").onclick = () => { document.getElementById("mscSignOutConfirm").hidden = true; };
+document.getElementById("mscConfirmSignOut").onclick = async () => {
+  try { await signOut(auth); accountDialog.hidden = true; }
+  catch (e) { showError(e.message || "Could not sign out. Please try again."); }
+};
+accountDialog.addEventListener("keydown", event => { if (event.key === "Escape") accountDialog.hidden = true; });
+
 if (headerActions) {
-  const authButton = document.createElement("button");
+  authButton = document.createElement("button");
   authButton.id = "mscAuthButton";
   authButton.className = "msc-auth-button";
   authButton.textContent = "Sign in";
   authButton.type = "button";
   headerActions.append(authButton);
-  authButton.onclick = () => user ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider()).catch(e => showError(e.message || "Google sign-in could not start. Try again."));
+  authButton.onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => showError(e.message || "Google sign-in could not start. Try again."));
+  accountButton = document.createElement("button");
+  accountButton.id = "mscAccountButton";
+  accountButton.className = "msc-account-button";
+  accountButton.type = "button";
+  accountButton.hidden = true;
+  accountButton.onclick = openAccountSettings;
+  headerActions.append(accountButton);
   const reminderButton = document.createElement("button");
   reminderButton.id = "mscReminderButton";
   reminderButton.className = "msc-auth-button";
@@ -198,7 +312,7 @@ async function writeState(next) {
   await Promise.all([
     ...(next.notes || []).map(item => setDoc(doc(db, `${base}/notes/${item.id}`), item)),
     ...(next.groups || []).map(item => setDoc(doc(db, `${base}/groups/${item.id}`), item)),
-    setDoc(doc(db, `${base}/profile/main`), { focusMinutes: next.focusMinutes || 0, displayName: user.displayName || "Learner", updatedAt: Date.now() }, { merge: true })
+    setDoc(doc(db, `${base}/profile/main`), { focusMinutes: next.focusMinutes || 0, displayName: state.profile?.displayName || user.displayName || "Learner", updatedAt: Date.now() }, { merge: true })
   ]);
 }
 function cacheState(next) {
@@ -218,19 +332,21 @@ async function loadForUser() {
     notes,
     groups,
     focusMinutes: profile.focusMinutes || 0,
-    daily: Object.fromEntries(dailyRows.map(({ id, ...value }) => [id, value]))
+    daily: Object.fromEntries(dailyRows.map(({ id, ...value }) => [id, value])),
+    profile: { displayName: profile.displayName || user.displayName || "Learner", photoData: profile.photoData || "" }
   };
   const legacyNotes = readLocal(studyKey, { notes: [], groups: [], focusMinutes: 0 });
   const legacyDaily = readLocal(dailyKey, {});
   const hasCloudData = notes.length || groups.length || dailyRows.length || profile.focusMinutes;
   const migrationKey = "mehul-study-cloud-migration-v1";
   if (!hasCloudData && !localStorage.getItem(migrationKey) && (legacyNotes.notes?.length || legacyNotes.groups?.length || Object.keys(legacyDaily).length)) {
-    loaded = { notes: legacyNotes.notes || [], groups: legacyNotes.groups || [], focusMinutes: legacyNotes.focusMinutes || 0, daily: legacyDaily };
+    loaded = { ...loaded, notes: legacyNotes.notes || [], groups: legacyNotes.groups || [], focusMinutes: legacyNotes.focusMinutes || 0, daily: legacyDaily };
     await writeState(loaded);
     await Promise.all(Object.entries(loaded.daily).map(([day, value]) => setDoc(doc(db, `${base}/daily/${day}`), value)));
   }
   localStorage.setItem(migrationKey, "done");
   cacheState(loaded);
+  refreshAccountButton();
   const missedStudyDay = loaded.daily && Object.keys(loaded.daily).sort().at(-1);
   if (missedStudyDay && missedStudyDay < previousIndiaDate(indiaDateKey())) showMissedDayPopup();
   document.body.classList.add("msc-signed-in");
@@ -267,12 +383,18 @@ onAuthStateChanged(auth, async currentUser => {
   user = currentUser;
   const authButton = document.getElementById("mscAuthButton");
   if (authButton) {
-    authButton.textContent = user ? `${user.displayName || "Account"} · Sign out` : "Sign in with Google";
+    authButton.hidden = Boolean(user);
+    authButton.textContent = "Sign in with Google";
     authButton.title = user?.email || "Sign in to save your study data";
+  }
+  if (accountButton) {
+    accountButton.hidden = !user;
+    if (user) refreshAccountButton();
   }
   const reminderButton = document.getElementById("mscReminderButton");
   if (reminderButton) reminderButton.hidden = !user;
   if (!user) {
+    accountDialog.hidden = true;
     if (document.body.dataset.authRequired === "true") loginWall.hidden = false;
     document.body.classList.remove("msc-signed-in");
     resolveReady({ user: null, state: null });
