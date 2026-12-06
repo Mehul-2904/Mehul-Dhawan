@@ -21,6 +21,12 @@ const studyKey = "mehul-study-circle-v1";
 const dailyKey = "mehul-study-daily-v1";
 let user = null;
 let state = { notes: [], groups: [], focusMinutes: 0, daily: {}, profile: {} };
+function applyTheme(theme) {
+  const selected = theme === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = selected;
+  try { localStorage.setItem("msc-theme", selected); } catch {}
+}
+applyTheme(localStorage.getItem("msc-theme") || "light");
 let resolveReady;
 const ready = new Promise(resolve => { resolveReady = resolve; });
 
@@ -96,6 +102,7 @@ loginStyle.textContent = `
   .msc-account-card h2{font-size:22px;margin:0 0 4px}.msc-account-card p{color:#68756c;margin:0 0 16px;font-size:12px}
   .msc-account-card label{display:block;font-size:12px;font-weight:700;margin:13px 0 6px}
   .msc-account-card input[type=text]{width:100%;padding:11px 12px;border:1px solid #dce6dc;border-radius:10px;font:14px system-ui}
+  .msc-account-card select{width:100%;padding:11px 12px;border:1px solid #dce6dc;border-radius:10px;background:#fff;color:#17231e;font:14px system-ui}
   .msc-account-card input[type=file]{width:100%;font:12px system-ui}
   .msc-account-preview{display:flex;align-items:center;gap:11px;margin:12px 0;color:#68756c;font-size:12px}
   .msc-account-preview .msc-account-avatar{width:52px;height:52px;font-size:17px}
@@ -104,6 +111,19 @@ loginStyle.textContent = `
   .msc-account-save,.msc-confirm-yes{background:#26735d;color:#fff}.msc-account-close,.msc-confirm-no{background:#edf3ed;color:#375447}
   .msc-signout{width:100%;margin-top:17px;background:#fff1ef;color:#a33f37}
   .msc-signout-confirm{padding:13px;margin-top:12px;border-radius:12px;background:#f7f8f5}.msc-signout-confirm p{margin:0 0 10px;color:#28362d;font-weight:600}
+  :root[data-theme="dark"]{color-scheme:dark;--ink:#edf5ef;--muted:#a6b5aa;--line:#33473b;--paper:#101813;--white:#1b2720;--green:#70c99b;--green-dark:#9be2b8;--mint:#243a2d;--blue:#243548;--peach:#403329;--shadow:0 18px 50px #0005}
+  :root[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+  :root[data-theme="dark"] .topbar{background:#121c16!important;border-color:var(--line)!important}
+  :root[data-theme="dark"] .hero,:root[data-theme="dark"] .hero-card,:root[data-theme="dark"] .hero-grid,:root[data-theme="dark"] .hero-mini,:root[data-theme="dark"] .promise,:root[data-theme="dark"] .feature,:root[data-theme="dark"] .quote,:root[data-theme="dark"] .testimonials,:root[data-theme="dark"] .stat,:root[data-theme="dark"] .panel,:root[data-theme="dark"] .compare-card,:root[data-theme="dark"] .editor,:root[data-theme="dark"] .editor-wrap,:root[data-theme="dark"] .ai-card,:root[data-theme="dark"] .tool-card,:root[data-theme="dark"] .flashcard,:root[data-theme="dark"] .group-item,:root[data-theme="dark"] .note-item,:root[data-theme="dark"] .modal-card,:root[data-theme="dark"] .welcome,:root[data-theme="dark"] .streak,:root[data-theme="dark"] .subject,:root[data-theme="dark"] .groups-panel,:root[data-theme="dark"] .group-form,:root[data-theme="dark"] .workspace{background:#1a2720!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:var(--shadow)}
+  :root[data-theme="dark"] .hero,:root[data-theme="dark"] .cta{background:linear-gradient(120deg,#20382b,#1a2c22)!important}
+  :root[data-theme="dark"] .testimonials{background:#16231b!important}
+  :root[data-theme="dark"] input,:root[data-theme="dark"] textarea,:root[data-theme="dark"] select{background:#111a15!important;color:var(--ink)!important;border-color:#3a5042!important}
+  :root[data-theme="dark"] blockquote,:root[data-theme="dark"] .quote blockquote{color:#d3e1d7!important}
+  :root[data-theme="dark"] .bar-area{border-color:var(--line);background:repeating-linear-gradient(to top,transparent 0 36px,#2b3a31 37px 38px)}
+  :root[data-theme="dark"] .msc-account-card{background:#1a2720;color:var(--ink)}
+  :root[data-theme="dark"] .msc-account-card select{background:#111a15;color:var(--ink);border-color:var(--line)}
+  :root[data-theme="dark"] .msc-signout-confirm{background:#26342b}
+  :root[data-theme="dark"] .msc-signout-confirm p{color:var(--ink)}
   @media(max-width:520px){.msc-account-button{padding-right:4px;max-width:38px}.msc-account-button .msc-account-name{display:none}}
   .msc-auth-wall{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:#10231dd9;backdrop-filter:blur(8px)}
   .msc-auth-wall[hidden]{display:none!important}
@@ -126,7 +146,7 @@ accountDialog.hidden = true;
 accountDialog.setAttribute("role", "dialog");
 accountDialog.setAttribute("aria-modal", "true");
 accountDialog.setAttribute("aria-labelledby", "mscAccountTitle");
-accountDialog.innerHTML = `<section class="msc-account-card"><h2 id="mscAccountTitle">Account settings</h2><p>Customize your name and profile picture for Mehul Study Circle. Your Google account stays unchanged.</p><label for="mscDisplayName">Name shown on this site</label><input id="mscDisplayName" type="text" maxlength="40" autocomplete="name" placeholder="Your name"><label for="mscProfileFile">Profile picture</label><input id="mscProfileFile" type="file" accept="image/*"><div class="msc-account-preview"><span id="mscProfilePreview" class="msc-account-avatar"></span><span>Only your account can see this profile.</span></div><div class="msc-account-actions"><button id="mscSaveProfile" class="msc-account-save" type="button">Save changes</button><button id="mscCloseAccount" class="msc-account-close" type="button">Close</button></div><button id="mscSignOut" class="msc-signout" type="button">Sign out</button><div id="mscSignOutConfirm" class="msc-signout-confirm" hidden><p>Are you sure you want to sign out?</p><div class="msc-account-actions"><button id="mscConfirmSignOut" class="msc-confirm-yes" type="button">Yes, sign out</button><button id="mscCancelSignOut" class="msc-confirm-no" type="button">No, stay signed in</button></div></div></section>`;
+accountDialog.innerHTML = `<section class="msc-account-card"><h2 id="mscAccountTitle">Account settings</h2><p>Customize your name and profile picture for Mehul Study Circle. Your Google account stays unchanged.</p><label for="mscDisplayName">Name shown on this site</label><input id="mscDisplayName" type="text" maxlength="40" autocomplete="name" placeholder="Your name"><label for="mscThemeSelect">Theme</label><select id="mscThemeSelect"><option value="light">Light</option><option value="dark">Dark</option></select><label for="mscProfileFile">Profile picture</label><input id="mscProfileFile" type="file" accept="image/*"><div class="msc-account-preview"><span id="mscProfilePreview" class="msc-account-avatar"></span><span>Only your account can see this profile.</span></div><div class="msc-account-actions"><button id="mscSaveProfile" class="msc-account-save" type="button">Save changes</button><button id="mscCloseAccount" class="msc-account-close" type="button">Close</button></div><button id="mscSignOut" class="msc-signout" type="button">Sign out</button><div id="mscSignOutConfirm" class="msc-signout-confirm" hidden><p>Are you sure you want to sign out?</p><div class="msc-account-actions"><button id="mscConfirmSignOut" class="msc-confirm-yes" type="button">Yes, sign out</button><button id="mscCancelSignOut" class="msc-confirm-no" type="button">No, stay signed in</button></div></div></section>`;
 document.body.appendChild(accountDialog);
 
 const headerActions = document.querySelector(".topbar .nav");
@@ -159,6 +179,7 @@ function refreshAccountButton() {
 function openAccountSettings() {
   if (!user) return;
   document.getElementById("mscDisplayName").value = profileName();
+  document.getElementById("mscThemeSelect").value = state.profile?.theme || localStorage.getItem("msc-theme") || "light";
   document.getElementById("mscProfileFile").value = "";
   const preview = document.getElementById("mscProfilePreview");
   fillAvatar(preview, profileName(), profilePhoto());
@@ -192,8 +213,10 @@ document.getElementById("mscSaveProfile").onclick = async () => {
   button.disabled = true;
   try {
     const photoData = pendingPhotoData || state.profile?.photoData || "";
-    await setDoc(doc(db, `users/${user.uid}/profile/main`), { displayName, photoData, updatedAt: Date.now() }, { merge: true });
-    cacheState({ profile: { ...state.profile, displayName, photoData } });
+    const theme = document.getElementById("mscThemeSelect").value === "dark" ? "dark" : "light";
+    await setDoc(doc(db, `users/${user.uid}/profile/main`), { displayName, photoData, theme, updatedAt: Date.now() }, { merge: true });
+    cacheState({ profile: { ...state.profile, displayName, photoData, theme } });
+    applyTheme(theme);
     refreshAccountButton();
     accountDialog.hidden = true;
     showError("Account settings saved.");
@@ -333,7 +356,7 @@ async function loadForUser() {
     groups,
     focusMinutes: profile.focusMinutes || 0,
     daily: Object.fromEntries(dailyRows.map(({ id, ...value }) => [id, value])),
-    profile: { displayName: profile.displayName || user.displayName || "Learner", photoData: profile.photoData || "" }
+    profile: { displayName: profile.displayName || user.displayName || "Learner", photoData: profile.photoData || "", theme: profile.theme || localStorage.getItem("msc-theme") || "light" }
   };
   const legacyNotes = readLocal(studyKey, { notes: [], groups: [], focusMinutes: 0 });
   const legacyDaily = readLocal(dailyKey, {});
@@ -346,6 +369,7 @@ async function loadForUser() {
   }
   localStorage.setItem(migrationKey, "done");
   cacheState(loaded);
+  applyTheme(loaded.profile.theme);
   refreshAccountButton();
   const missedStudyDay = loaded.daily && Object.keys(loaded.daily).sort().at(-1);
   if (missedStudyDay && missedStudyDay < previousIndiaDate(indiaDateKey())) showMissedDayPopup();
