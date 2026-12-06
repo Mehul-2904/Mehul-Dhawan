@@ -1,0 +1,14 @@
+name = "mehul-study-buddy"
+main = "worker.js"
+compatibility_date = "2026-12-06"
+workers_dev = true
+
+[[ratelimits]]
+name = "AI_LIMITER"
+# Use a positive, unique numeric ID for this Cloudflare account.
+namespace_id = "29042026"
+
+  [ratelimits.simple]
+  limit = 8
+  period = 60
+
