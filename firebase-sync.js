@@ -153,7 +153,12 @@ document.getElementById("mscGoogleSignIn").onclick = async () => {
   const button = document.getElementById("mscGoogleSignIn");
   button.disabled = true;
   button.textContent = "Opening Google sign-in…";
-  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+    loginWall.hidden = true;
+    button.disabled = false;
+    button.innerHTML = '<span aria-hidden="true">G</span> Continue with Google';
+  }
   catch (e) {
     button.disabled = false;
     button.innerHTML = '<span aria-hidden="true">G</span> Continue with Google';
@@ -250,9 +255,12 @@ onAuthStateChanged(auth, async currentUser => {
     resolveReady({ user: null, state: null });
     return;
   }
+  // Remove the blocking sign-in layer as soon as authentication succeeds.
+  // Firestore can take longer to load; it must not trap the user behind the login card.
+  loginWall.hidden = true;
+  document.body.classList.add("msc-signed-in");
   try { await loadForUser(); }
   catch (e) {
-    if (document.body.dataset.authRequired === "true") loginWall.hidden = false;
     showError(e.code === "permission-denied" ? "Sign-in worked, but Firestore rules are not ready yet. Allow your signed-in user to access only their own data." : "Could not load your account data. Check that Firestore is enabled and try again.");
     console.error("Firebase account load failed", e);
   } finally { resolveReady({ user, state }); }
