@@ -27,7 +27,7 @@
     document.getElementById('dayTable').innerHTML=days.slice().reverse().map((d,index,arr)=>{const older=arr[index+1],change=older?((d.minutes||0)-(older.minutes||0)):0,delta=older?(change===0?'Same':`${change>0?'+':''}${change} min`):'—';return `<tr><td>${d.date.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}${index===0?'<span class="today-tag">Today</span>':''}</td><td>${d.minutes||0} min</td><td>${d.notes||0}</td><td>${delta}</td></tr>`;}).join('');document.getElementById('emptyNote').hidden=days.some(d=>(d.minutes||0)>0||(d.notes||0)>0);}
     renderDashboard(daily);document.addEventListener('mehul:cloud-ready',event=>renderDashboard(event.detail.state?.daily||{}));
   </script>
-  <script type="module" src="./firebase-sync.js?v=20261206-5"></script>
+  <script type="module" src="./firebase-sync.js?v=20261206-6"></script>
 </body>
 </html>
 
