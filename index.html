@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090d">
+  <meta name="description" content="A cinematic Avengers: Doomsday inspired experience for Mehul Dhawan.">
+  <title>DOOMSDAY — Mehul Dhawan</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap');
+    :root{--ink:#06070b;--paper:#f4f0e9;--red:#e02e27;--muted:#a4a1a0;--gold:#e5b77c}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--ink);color:var(--paper);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+    body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
+    a{color:inherit;text-decoration:none}
+    .topbar{height:76px;padding:0 6vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff16;position:absolute;z-index:2;top:0;width:100%}
+    .brand{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.11em;font-size:14px;display:flex;align-items:center;gap:10px}.brand-mark{width:26px;height:26px;border:1px solid var(--red);display:grid;place-items:center;transform:rotate(45deg);color:var(--red);font-size:14px}.brand-mark span{transform:rotate(-45deg)}
+    .nav-note{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:#bdb7b1}
+    .hero{min-height:790px;height:100svh;max-height:1050px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:0 10vw 11vh;background:radial-gradient(ellipse at 77% 38%,#b73e27 0,#64231f 13%,#24151d 32%,transparent 53%),radial-gradient(ellipse at 74% 53%,#102b49 0,transparent 39%),linear-gradient(135deg,#08090d,#101016 54%,#08090d)}
+    .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#06070bf5 0%,#08090dcc 38%,#08090d36 74%,#08090d90),linear-gradient(0deg,#06070b 0%,transparent 72%);z-index:1}
+    .hero::after{content:"";position:absolute;width:min(60vw,760px);aspect-ratio:1;right:2%;top:9%;border-radius:50%;border:1px solid #f6b57f55;box-shadow:0 0 0 2px #ee8d421b,0 0 0 40px #dd76630a,0 0 0 120px #dd766308,0 0 140px #e0472e8c,inset 0 0 90px #bd39256b; background:radial-gradient(circle at 48% 50%,#10131c 0 42%,#ec7444 43% 43.5%,#341720 44% 53%,#11121a 54% 62%,transparent 63%);animation:riftPulse 7s ease-in-out infinite alternate}
+    .orb{position:absolute;z-index:0;right:calc(2% + min(15vw,190px));top:25%;width:min(33vw,420px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 29%,#bd6650 0,#6c302d 18%,#30202b 48%,#14151e 68%,#090a10 75%);box-shadow:inset -45px -25px 75px #030307,0 0 110px #ed563d67,0 0 190px #306da52e;opacity:.96;animation:riftFloat 8s ease-in-out infinite}
+    .rift-lines{position:absolute;z-index:1;inset:0;pointer-events:none;opacity:.62;background:linear-gradient(113deg,transparent 0 57%,#fff0 57.2%,#c9e8ff 57.35%,#fff0 57.5%) 77% 8%/28% 35% no-repeat,linear-gradient(107deg,transparent 0 52%,#ffe8d5 52.2%,transparent 52.45%) 83% 22%/19% 25% no-repeat,linear-gradient(115deg,transparent 0 54%,#b4dcff 54.2%,transparent 54.5%) 70% 37%/24% 27% no-repeat;filter:drop-shadow(0 0 8px #7fb8e9)}
+    .dossier{position:absolute;z-index:2;right:6vw;top:105px;text-align:right;font:600 9px/1.9 'DM Sans',sans-serif;letter-spacing:.22em;color:#f0c4a2;text-transform:uppercase}.dossier strong{display:block;color:#fff;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.26em}
+    .slash{position:absolute;z-index:0;right:14%;top:6%;height:120%;width:1px;transform:rotate(34deg);background:linear-gradient(transparent,#ee6b4d44,transparent)}
+    .hero-copy{position:relative;z-index:2;max-width:740px}.eyebrow{font-size:10px;letter-spacing:.38em;text-transform:uppercase;color:#ffc29c;display:flex;align-items:center;gap:13px}.eyebrow::before{content:"";width:34px;height:1px;background:var(--red);box-shadow:0 0 12px var(--red)}
+    h1{font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(90px,16vw,220px);line-height:.74;letter-spacing:-.035em;margin:28px 0 24px;text-transform:uppercase;font-weight:900;text-shadow:0 5px 45px #0008,0 0 55px #df4a3130}
+    h1 span{display:block;color:transparent;-webkit-text-stroke:1px #f4f0e9a8;margin-left:.08em}
+    .subtitle{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#e1d2cb;margin:0 0 34px}.cta-row{display:flex;align-items:center;gap:24px}.button{display:inline-flex;align-items:center;gap:14px;background:linear-gradient(110deg,#f04b35,#a71d24);padding:16px 24px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;box-shadow:0 8px 32px #d7352b4a;transition:.25s}.button:hover{background:#ff5944;transform:translateY(-2px);box-shadow:0 10px 40px #e742396e}.button i{font-size:17px;font-style:normal}.quiet-link{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#c5beba}.quiet-link:hover{color:#fff}
+    @keyframes riftPulse{from{filter:brightness(.9);transform:scale(.98)}to{filter:brightness(1.22);transform:scale(1.025)}}@keyframes riftFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+    .vertical{position:absolute;z-index:1;right:5.5vw;bottom:12vh;writing-mode:vertical-rl;letter-spacing:.28em;font-size:9px;color:#d7c1ba;text-transform:uppercase}.vertical::after{content:"";height:56px;width:1px;background:#d7c1ba66;margin:16px auto 0}
+    .section{padding:110px 10vw;display:grid;grid-template-columns:1fr 1fr;gap:10vw;align-items:center;border-top:1px solid #ffffff16;background:#0c0c10}.section-kicker{font-size:10px;color:#e37a68;letter-spacing:.28em;text-transform:uppercase}.section h2{font:800 clamp(40px,6vw,74px)/.94 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:18px 0}.section p{max-width:450px;color:#aaa4a0;font-size:14px;line-height:1.8}.quote{border-left:1px solid #d83b30;padding:8px 0 8px 28px;color:#f0e8e1;font:600 26px/1.35 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em}.quote small{display:block;font:10px 'DM Sans',sans-serif;color:#b6a6a0;letter-spacing:.2em;margin-top:18px}
+    .writer{padding:90px max(7vw,24px);border-top:1px solid #ffffff16;background:linear-gradient(145deg,#111014,#090a0e)}.writer-head{max-width:950px;margin:0 auto 30px}.writer-head h2{font:800 clamp(44px,7vw,78px)/.9 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:14px 0}.writer-head p{color:#aaa4a0;font-size:13px;line-height:1.7}.studio{max-width:950px;margin:auto;border:1px solid #ffffff22;background:#0d0e13;box-shadow:0 24px 80px #0007}.toolbar{padding:14px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;border-bottom:1px solid #ffffff1a}.tool-btn,.upload-label{border:1px solid #ffffff2a;color:#e8e1dd;background:#14151b;padding:10px 13px;font:600 10px 'DM Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;cursor:pointer}.tool-btn:hover,.upload-label:hover{border-color:#dd5b4a;color:#fff}.tool-btn.primary{background:#b72c26;border-color:#b72c26}.tool-btn:disabled{opacity:.45;cursor:default}.upload-label input{display:none}.filename{color:#9d9693;font-size:10px;margin-left:auto}.story-title{display:block;width:100%;padding:23px 25px 10px;border:0;outline:0;background:transparent;color:#f6f0eb;font:700 32px 'Barlow Condensed',sans-serif;letter-spacing:.04em}.story-body{display:block;width:100%;min-height:320px;resize:vertical;padding:12px 25px 25px;border:0;outline:0;background:transparent;color:#d7d0cb;font:15px/1.8 'DM Sans',sans-serif}.story-body::placeholder,.story-title::placeholder{color:#5f5b5c}.studio-foot{padding:12px 20px;border-top:1px solid #ffffff15;color:#8c8581;font-size:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.voice-row{padding:14px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;border-top:1px solid #ffffff1a}.voice-row select{background:#14151b;color:#e8e1dd;border:1px solid #ffffff2a;padding:10px;max-width:230px}.voice-note{color:#938b87;font-size:10px;line-height:1.5;flex:1;min-width:180px}.status{color:#e38a79;font-size:10px;min-height:14px;padding:0 15px 12px}
+    footer{padding:23px 6vw;display:flex;justify-content:space-between;color:#77716f;font-size:9px;letter-spacing:.14em;text-transform:uppercase;border-top:1px solid #ffffff12}
+    .modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:22px;background:#030407d9;backdrop-filter:blur(8px);transition:opacity .35s,visibility .35s}.modal.hidden{opacity:0;visibility:hidden;pointer-events:none}.modal-card{width:min(540px,100%);min-height:330px;position:relative;overflow:hidden;border:1px solid #d75b4e70;background:linear-gradient(145deg,#211316,#0c0d12 68%);padding:54px 48px 42px;text-align:center;box-shadow:0 25px 100px #000b}.modal-card::before{content:"";position:absolute;width:270px;height:270px;border:1px solid #ce53472c;border-radius:50%;right:-110px;top:-130px;box-shadow:0 0 0 25px #ce534710,0 0 65px #bf3c2c30}.modal-close{position:absolute;right:18px;top:15px;width:34px;height:34px;border:1px solid #ffffff30;background:transparent;color:#eee;font-size:21px;cursor:pointer}.modal-close:hover{background:#ffffff19}.modal-kicker{position:relative;color:#e88372;font-size:9px;letter-spacing:.3em;text-transform:uppercase}.modal-card h2{position:relative;font:800 clamp(45px,10vw,74px)/.9 'Barlow Condensed',sans-serif;letter-spacing:.02em;margin:24px 0 12px;text-transform:uppercase}.modal-card p{position:relative;color:#bdb4b0;font-size:12px;letter-spacing:.08em;margin:0 0 28px}.modal-card .button{position:relative;cursor:pointer;border:0}.modal-card .sigil{position:relative;width:34px;height:34px;margin:0 auto 23px;border:1px solid #c84d41;transform:rotate(45deg);display:grid;place-items:center;color:#e67b69}.modal-card .sigil span{transform:rotate(-45deg);font:700 16px 'Barlow Condensed',sans-serif}
+    @media(max-width:700px){.topbar{height:64px;padding:0 6vw}.nav-note{font-size:8px;letter-spacing:.14em}.hero{min-height:720px;padding:0 7vw 13vh}.hero::after{width:94vw;right:-23%;top:17%}.orb{width:53vw;right:7%;top:30%}.hero::before{background:linear-gradient(90deg,#08090df2,#08090d85 72%,#08090d4d),linear-gradient(0deg,#06070b 1%,transparent 85%)}.dossier{top:84px;right:7vw;font-size:8px}h1{font-size:clamp(88px,21vw,145px)}.vertical{right:4vw;bottom:12vh;font-size:8px}.section{padding:74px 8vw;grid-template-columns:1fr;gap:32px}.quote{font-size:22px}footer{gap:12px;flex-wrap:wrap;font-size:8px}.modal-card{padding:52px 22px 35px;min-height:300px}.writer{padding:70px 18px}.story-title{font-size:26px;padding:20px 16px 8px}.story-body{padding:12px 16px;min-height:260px}.filename{width:100%;margin:0 0 0 2px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Doomsday home"><span class="brand-mark"><span>✦</span></span> MARVEL STUDIOS <span style="color:#777">/</span> FAN CONCEPT</a>
+    <div class="nav-note">The end is only the beginning</div>
+  </header>
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="orb" aria-hidden="true"></div><div class="slash" aria-hidden="true"></div><div class="rift-lines" aria-hidden="true"></div>
+      <div class="dossier">Earth-616 // Alert level: maximum<strong>Avengers initiative</strong>Incoming threat detected</div>
+      <div class="hero-copy"><div class="eyebrow">A fan-made cinematic concept</div>
+        <h1 id="hero-title">Avengers<span>Doomsday</span></h1>
+        <p class="subtitle">One last stand. One impossible choice.</p>
+        <div class="cta-row"><a href="#write" class="button">Write a story <i>↗</i></a><a href="#story" class="quiet-link">Scroll to explore ↓</a></div>
+      </div>
+      <div class="vertical">The fate of everything begins now</div>
+    </section>
+    <section class="section" id="story">
+      <div><div class="section-kicker">When worlds collide</div><h2>The final hour<br>is here.</h2><p>The skies burn. Old alliances are tested. Heroes from across the universe face a threat that could bring every world to its knees.</p></div>
+      <div class="quote">“When the end comes, we decide what we stand for.”<small>— THE AVENGERS</small></div>
+    </section>
+    <section class="writer" id="write">
+      <div class="writer-head"><div class="section-kicker">Your story, your universe</div><h2>Write the next chapter.</h2><p>Start typing here, open a text or document file, and listen to your story in a cinematic AI-assistant style voice. Your draft saves in this browser automatically.</p></div>
+      <div class="studio">
+        <div class="toolbar">
+          <button class="tool-btn primary" id="newStory">New story</button>
+          <label class="upload-label" for="storyFile">Upload a document<input id="storyFile" type="file" accept=".txt,.md,.text,.docx,.pdf,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
+          <button class="tool-btn" id="downloadStory">Download story</button>
+          <span class="filename" id="fileName">No document selected</span>
+        </div>
+        <input class="story-title" id="storyTitle" maxlength="120" placeholder="STORY TITLE" aria-label="Story title">
+        <textarea class="story-body" id="storyText" placeholder="The sky above the city turned red... Start your story here." aria-label="Write your story"></textarea>
+        <div class="studio-foot"><span id="saveStatus">Autosaved on this device</span><span id="wordCount">0 words</span></div>
+        <div class="voice-row">
+          <button class="tool-btn primary" id="playVoice">▶ Listen</button>
+          <button class="tool-btn" id="pauseVoice" disabled>Ⅱ Pause</button>
+          <button class="tool-btn" id="stopVoice" disabled>■ Stop</button>
+          <label for="voiceSelect" class="section-kicker" style="letter-spacing:.12em">Voice</label><select id="voiceSelect" aria-label="Choose a voice"><option>Loading available voices…</option></select>
+          <span class="voice-note">Jarvis-style English assistant voice. The available sound depends on voices installed in your browser/device.</span>
+        </div>
+        <div class="status" id="studioStatus" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+  <footer><span>Unofficial fan-made concept</span><span>Built for Mehul</span><span>Earth’s Mightiest · Always</span></footer>
+  <div class="modal" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="modal-card"><button class="modal-close" id="close-modal" aria-label="Close welcome pop-up">×</button><div class="sigil" aria-hidden="true"><span>M</span></div><div class="modal-kicker">A new chapter begins</div><h2 id="welcome-title">Mehul</h2><p>Your endgame starts now.</p><button class="button" id="enter-site">Enter the battlefield <i>↗</i></button></div>
+  </div>
+  <script>
+    const modal = document.getElementById('welcome');
+    const closeModal = () => modal.classList.add('hidden');
+    document.getElementById('close-modal').addEventListener('click', closeModal);
+    document.getElementById('enter-site').addEventListener('click', closeModal);
+    modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
+
+    const titleInput = document.getElementById('storyTitle');
+    const storyInput = document.getElementById('storyText');
+    const fileInput = document.getElementById('storyFile');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const studioStatus = document.getElementById('studioStatus');
+    const playButton = document.getElementById('playVoice');
+    const pauseButton = document.getElementById('pauseVoice');
+    const stopButton = document.getElementById('stopVoice');
+    let selectedVoice = null;
+    let autosaveTimer;
+    const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+    const setStatus = message => { studioStatus.textContent = message; };
+    const refreshCount = () => { const count = storyInput.value.trim().split(/\s+/).filter(Boolean).length; document.getElementById('wordCount').textContent = `${count} ${count === 1 ? 'word' : 'words'}`; };
+    const saveDraft = () => {
+      try { localStorage.setItem('doomsday-story-title', titleInput.value); localStorage.setItem('doomsday-story-text', storyInput.value); document.getElementById('saveStatus').textContent = 'Draft saved on this device'; }
+      catch { document.getElementById('saveStatus').textContent = 'Autosave unavailable in this browser'; }
+    };
+    const scheduleSave = () => { document.getElementById('saveStatus').textContent = 'Saving…'; clearTimeout(autosaveTimer); autosaveTimer = setTimeout(saveDraft, 400); refreshCount(); };
+    try { titleInput.value = localStorage.getItem('doomsday-story-title') || ''; storyInput.value = localStorage.getItem('doomsday-story-text') || ''; } catch {}
+    refreshCount();
+    titleInput.addEventListener('input', scheduleSave);
+    storyInput.addEventListener('input', scheduleSave);
+    document.getElementById('newStory').addEventListener('click', () => {
+      if ((titleInput.value || storyInput.value) && !confirm('Start a new story? Download or copy your current draft first if you want to keep it.')) return;
+      titleInput.value = ''; storyInput.value = ''; fileInput.value = ''; document.getElementById('fileName').textContent = 'No document selected';
+      try { localStorage.removeItem('doomsday-story-title'); localStorage.removeItem('doomsday-story-text'); } catch {}
+      refreshCount(); setStatus('New story ready.');
+    });
+    document.getElementById('downloadStory').addEventListener('click', () => {
+      const text = `${titleInput.value.trim() || 'Untitled story'}\n\n${storyInput.value}`;
+      const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([text], {type:'text/plain;charset=utf-8'})); link.download = `${(titleInput.value.trim() || 'my-story').replace(/[^a-z0-9-_ ]/gi,'').trim().replace(/\s+/g,'-') || 'my-story'}.txt`; link.click(); URL.revokeObjectURL(link.href); setStatus('Story downloaded as a text file.');
+    });
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files[0]; if (!file) return;
+      document.getElementById('fileName').textContent = file.name; setStatus('Opening document…');
+      try {
+        const ext = file.name.toLowerCase().split('.').pop(); let text = '';
+        if (['txt','md','text'].includes(ext)) text = await file.text();
+        else if (ext === 'pdf') {
+          if (!window.pdfjsLib) await new Promise((resolve,reject) => { const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('Could not load the PDF reader. Check your internet connection.'));document.head.appendChild(s); });
+          pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise; const pages=[];
+          for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);const content=await page.getTextContent();pages.push(content.items.map(item=>item.str).join(' '));}
+          text=pages.join('\n\n');
+        } else if (ext === 'docx') {
+          if (!window.mammoth) await new Promise((resolve,reject) => { const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('Could not load the Word document reader. Check your internet connection.'));document.head.appendChild(s); });
+          const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});text=result.value;
+        } else throw new Error('Please choose a .txt, .md, .pdf, or .docx document.');
+        titleInput.value=titleInput.value || file.name.replace(/\.[^.]+$/,''); storyInput.value=text; scheduleSave(); setStatus(`Loaded ${file.name}. You can edit it here.`);
+      } catch(error) { setStatus(error.message || 'Could not open this document.'); }
+    });
+    const refreshVoices = () => {
+      if (!canSpeak) { voiceSelect.innerHTML='<option>Audio playback is unavailable</option>'; playButton.disabled=true; setStatus('Text-to-speech is not supported in this browser.'); return; }
+      const voices=window.speechSynthesis.getVoices(); if (!voices.length) return;
+      const previous=voiceSelect.value;
+      voiceSelect.innerHTML='';
+      const preferred=voices.filter(v=>/^en(-|_)/i.test(v.lang));
+      const list=preferred.length?preferred:voices;
+      list.forEach((voice,index)=>{const option=document.createElement('option');option.value=voice.name;option.textContent=`${voice.name} — ${voice.lang}${/google|microsoft|natural|premium/i.test(voice.name)?' · clear':''}`;voiceSelect.appendChild(option);if(voice.name===previous)voiceSelect.selectedIndex=index;});
+      selectedVoice=list.find(v=>v.name===voiceSelect.value)||list.find(v=>/google|microsoft|natural|premium/i.test(v.name))||list[0]; if(selectedVoice)voiceSelect.value=selectedVoice.name;
+    };
+    if (canSpeak) { refreshVoices(); window.speechSynthesis.onvoiceschanged=refreshVoices; }
+    voiceSelect.addEventListener('change',()=>{selectedVoice=window.speechSynthesis.getVoices().find(v=>v.name===voiceSelect.value)||null;});
+    playButton.addEventListener('click',()=>{
+      if(!canSpeak)return; const text=storyInput.value.trim(); if(!text){setStatus('Write or upload a story before listening.');storyInput.focus();return;}
+      window.speechSynthesis.cancel(); const utterance=new SpeechSynthesisUtterance(`${titleInput.value.trim() ? titleInput.value.trim()+'. ' : ''}${text}`); utterance.rate=.94; utterance.pitch=.82; utterance.volume=1; if(selectedVoice)utterance.voice=selectedVoice;
+      utterance.onstart=()=>{setStatus('Playing your story…');pauseButton.disabled=false;stopButton.disabled=false;}; utterance.onend=()=>{setStatus('Story playback finished.');pauseButton.disabled=true;stopButton.disabled=true;}; utterance.onerror=()=>{setStatus('Audio playback stopped or could not start.');pauseButton.disabled=true;stopButton.disabled=true;};
+      window.speechSynthesis.speak(utterance);
+    });
+    pauseButton.addEventListener('click',()=>{if(!canSpeak)return;if(window.speechSynthesis.paused){window.speechSynthesis.resume();pauseButton.textContent='Ⅱ Pause';}else{window.speechSynthesis.pause();pauseButton.textContent='▶ Resume';}});
+    stopButton.addEventListener('click',()=>{if(canSpeak)window.speechSynthesis.cancel();pauseButton.disabled=true;stopButton.disabled=true;pauseButton.textContent='Ⅱ Pause';setStatus('Playback stopped.');});
+  </script>
+</body>
+</html>
